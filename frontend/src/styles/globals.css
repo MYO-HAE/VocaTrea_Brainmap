@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-gray-900;
+    font-family: 'Pretendard', 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-hover transition-colors;
+  }
+  
+  .card {
+    @apply rounded-lg shadow-md p-6 bg-white;
+  }
+}
+
+
+
+
+
+
+
+
+

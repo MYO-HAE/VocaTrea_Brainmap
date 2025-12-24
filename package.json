@@ -1,0 +1,29 @@
+{
+  "name": "brainmap-vocab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter frontend dev",
+    "build": "pnpm --filter frontend build",
+    "start": "pnpm --filter frontend start",
+    "lint": "pnpm --filter frontend lint",
+    "test": "pnpm --filter frontend test",
+    "functions:dev": "pnpm --filter functions dev",
+    "functions:build": "pnpm --filter functions build",
+    "functions:deploy": "pnpm --filter functions deploy",
+    "firebase:emulators": "firebase emulators:start",
+    "firebase:deploy": "firebase deploy"
+  },
+  "devDependencies": {
+    "pnpm": "^8.15.0"
+  }
+}
+
+
+
+
+
+
+
+
+

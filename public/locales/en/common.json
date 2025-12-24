@@ -1,0 +1,25 @@
+{
+  "auth": {
+    "login": "Login",
+    "signup": "Sign Up",
+    "logout": "Logout"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "wordsLearned": "Words Learned"
+  },
+  "error": {
+    "AI_SERVICE_UNAVAILABLE": "AI temporarily unavailable. Please try again later.",
+    "NETWORK_ERROR": "Network error. Please check your internet connection.",
+    "AUTH_INVALID_CREDENTIALS": "Incorrect username or PIN. Please try again."
+  }
+}
+
+
+
+
+
+
+
+
+

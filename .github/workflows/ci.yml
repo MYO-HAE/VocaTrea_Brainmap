@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      - name: Lint frontend
+        run: pnpm --filter frontend lint
+      
+      - name: Type check
+        run: pnpm --filter frontend exec tsc --noEmit
+      
+      - name: Build frontend
+        run: pnpm --filter frontend build
+      
+      - name: Build functions
+        run: pnpm --filter functions build
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,133 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isParent(parentId) {
+      return isAuthenticated() && request.auth.uid == parentId;
+    }
+    
+    function isChild(childId) {
+      return isAuthenticated() && 
+             get(/databases/$(database)/documents/children/$(childId)).data.parentId == request.auth.uid;
+    }
+    
+    function isOwner(resource) {
+      return isAuthenticated() && request.auth.uid == resource.parentId;
+    }
+    
+    // Parents collection
+    match /parents/{parentId} {
+      allow read: if isParent(parentId);
+      allow create: if isAuthenticated() && request.auth.uid == parentId;
+      allow update: if isParent(parentId);
+      allow delete: if false; // Parents cannot delete their account via rules (use Cloud Function)
+    }
+    
+    // Children collection
+    match /children/{childId} {
+      allow read: if isParent(resource.data.parentId) || isChild(childId);
+      allow create: if isAuthenticated() && 
+                       request.resource.data.parentId == request.auth.uid;
+      allow update: if isParent(resource.data.parentId);
+      allow delete: if false; // Use Cloud Function for cascading deletes
+      
+      // PIN attempts subcollection (audit log)
+      match /pinAttempts/{attemptId} {
+        allow read: if isParent(get(/databases/$(database)/documents/children/$(childId)).data.parentId);
+        allow create: if true; // System can log attempts
+        allow update, delete: if false;
+      }
+      
+      // Learned words subcollection
+      match /learnedWords/{wordId} {
+        allow read: if isParent(get(/databases/$(database)/documents/children/$(childId)).data.parentId) || 
+                        isChild(childId);
+        allow create: if isChild(childId) && 
+                         request.resource.data.childId == childId;
+        allow update: if isChild(childId);
+        allow delete: if false;
+      }
+    }
+    
+    // Words collection (master database)
+    match /words/{wordId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admins via Cloud Functions
+    }
+    
+    // Brain maps collection
+    match /brainMaps/{childId} {
+      allow read: if isParent(get(/databases/$(database)/documents/children/$(childId)).data.parentId) || 
+                      isChild(childId);
+      allow write: if false; // Only Cloud Functions can write
+    }
+    
+    // Tests collection
+    match /tests/{testId} {
+      allow read: if isAuthenticated() && 
+                     (request.auth.uid == resource.data.parentId || 
+                      isChild(resource.data.childId));
+      allow create: if isChild(resource.data.childId);
+      allow update: if isChild(resource.data.childId) && 
+                        resource.data.status == 'in_progress';
+      allow delete: if false;
+    }
+    
+    // Available tests collection
+    match /availableTests/{childId} {
+      allow read: if isChild(childId);
+      allow write: if false; // Only Cloud Functions
+    }
+    
+    // Evaluation queue (AI sentence evaluation retry queue)
+    match /evaluationQueue/{queueId} {
+      allow read: if isAuthenticated() && 
+                     request.auth.uid == resource.data.parentId;
+      allow write: if false; // Only Cloud Functions
+    }
+    
+    // Bonus word packs
+    match /bonusWordPacks/{packId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admins
+    }
+    
+    // Rate limits (internal)
+    match /rateLimits/{limitId} {
+      allow read, write: if false; // Only Cloud Functions
+    }
+    
+    // Feature flag changes (admin audit log)
+    match /featureFlagChanges/{changeId} {
+      allow read, write: if false; // Only admins via Cloud Functions
+    }
+    
+    // AI evaluation errors (monitoring)
+    match /aiEvaluationErrors/{errorId} {
+      allow read, write: if false; // Only Cloud Functions
+    }
+    
+    // Orders (payment tracking)
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && 
+                     request.auth.uid == resource.data.parentId;
+      allow create: if isAuthenticated() && 
+                       request.resource.data.parentId == request.auth.uid;
+      allow update: if false; // Only webhook can update
+    }
+  }
+}
+
+
+
+
+
+
+
+
+

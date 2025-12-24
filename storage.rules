@@ -1,0 +1,47 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper function
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isParent(parentId) {
+      return isAuthenticated() && request.auth.uid == parentId;
+    }
+    
+    // Word images (public read, admin write)
+    match /words/{wordId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admins via Cloud Functions
+    }
+    
+    // Word audio files (public read, admin write)
+    match /audio/{wordId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admins via Cloud Functions
+    }
+    
+    // Brain map exports (parent access only)
+    match /exports/{parentId}/{exportId} {
+      allow read: if isParent(parentId);
+      allow write: if false; // Only Cloud Functions
+    }
+    
+    // Profile images (if added later)
+    match /profiles/{userId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+  }
+}
+
+
+
+
+
+
+
+
+
